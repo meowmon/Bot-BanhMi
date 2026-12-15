@@ -31,6 +31,10 @@ const { checkEventEnding, scheduleEventReminder } = require("./src/features/even
 
 const commands = [roadmapCommand, sharecashCommand, maintCommand, linksCommand, bossCommand, defroomCommand, frzCommand, frzonCommand, frzoffCommand, sunnyCommand, frzadminCommand, frzcheckCommand, adminCommand, sunnytestCommand, chatCommand, askNomCommand];
 
+// Safety net: không để lỗi chưa bắt (vd. voice WebSocket 521) làm crash process
+process.on("uncaughtException", (err) => console.error("❌ uncaughtException:", err));
+process.on("unhandledRejection", (err) => console.error("❌ unhandledRejection:", err));
+
 const postedNews = loadPostedNews();
 
 client.once("clientReady", async () => {
@@ -40,12 +44,15 @@ client.once("clientReady", async () => {
   try {
     const voiceChannel = await client.channels.fetch(process.env.DEFROOM_ID);
     if (voiceChannel?.isVoiceBased()) {
-      joinVoiceChannel({
+      const connection = joinVoiceChannel({
         channelId: voiceChannel.id,
         guildId: voiceChannel.guild.id,
         adapterCreator: voiceChannel.guild.voiceAdapterCreator,
         selfDeaf: true,
         selfMute: true,
+      });
+      connection.on("error", (err) => {
+        console.error("❌ Voice connection error:", err);
       });
       console.log(`✅ Đã join voice channel: ${voiceChannel.name}`);
     }

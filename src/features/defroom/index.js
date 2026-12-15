@@ -19,12 +19,15 @@ async function execute(interaction) {
     return interaction.reply({ content: `✅ Bot đã rời khỏi voice channel.`, ephemeral: true });
   }
 
-  joinVoiceChannel({
+  const connection = joinVoiceChannel({
     channelId: voiceChannel.id,
     guildId: interaction.guildId,
     adapterCreator: interaction.guild.voiceAdapterCreator,
     selfDeaf: true,
     selfMute: true,
+  });
+  connection.on("error", (err) => {
+    console.error("❌ Voice connection error:", err);
   });
 
   return interaction.reply({ content: `✅ Bot đã vào **${voiceChannel.name}**.`, ephemeral: true });
